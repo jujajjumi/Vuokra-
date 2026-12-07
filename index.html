@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oma ensimmäinen vuokra-asunto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: selkeä, kannustava tehtäväsivu 9.-luokkalaiselle
+   IDEA: vuokra-ilmoitus ja avaimenperä – oma koti omilla rahoilla
+   PICTURE: elävä budjettilaskuri: vuokra sisään, kuukauden saldo ulos isona
+   COLOUR and TYPE: tiilenpunainen kenttä, valkoinen pohja, avainlapun keltainen; Archivo + Inter
+   LAYOUT: osiot 1–6 allekkain, lopussa kopioi Classroomiin */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1716,#f3ece8);--mut:light-dark(#5d5350,#b9ada8);--brick:light-dark(#b8402a,#d9634c);--brickbg:light-dark(#b8402a,#4a1d15);--tag:light-dark(#ffe7a3,#4a3d12);--card:light-dark(#f7f2ef,#221a17);--line:light-dark(#e4d9d4,#3a2e2a);--ok:light-dark(#1d7a46,#6fd39b);--bad:light-dark(#b8402a,#ff8b74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:19px}
+.band{padding:clamp(24px,3vw,44px) max(4vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+p,li{max-width:70ch}a{color:var(--brick)}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select,textarea{font:16px/1.4 Inter,sans-serif;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:76px;resize:vertical}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:0;background:var(--brick);color:#fff;cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.task{border-left:5px solid var(--brick);padding:4px 0 4px 16px;margin:24px 0}
+.task b.n{display:inline-block;background:var(--tag);padding:2px 8px;border-radius:6px;margin-right:6px}
+.note{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+nav.scroll{display:flex;gap:8px;white-space:nowrap;padding:8px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav a:hover,nav a.on{background:var(--brick);color:#fff}
+nav a{padding:8px 12px;border-radius:20px;background:var(--card);text-decoration:none;color:var(--ink);font-size:14px}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--brickbg);color:#fff}
+.hero .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr);align-items:center}
+.hero svg{width:100%;max-height:250px}
+.hero h1{font-size:clamp(32px,5.5vw,52px)}
+.hero p{color:#fbe9e4}
+.who{display:grid;gap:10px;grid-template-columns:1fr 1fr 1.4fr;margin-top:12px}
+.who label{color:#fff;margin-top:0}
+.who input{border-color:transparent}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.who{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Oma ensimmäinen vuokra-asunto</h1>
+      <p>Kuvittele: olet 18-vuotias ja pääsit opiskelemaan korkeakouluun. Muutat pois kotoa. Tässä tehtävässä etsit oikean vuokra-asunnon haluamaltasi paikkakunnalta, lasket riittävätkö rahat ja selvität, mitä laki sanoo vuokralla asumisesta.</p>
+      <div class="who">
+        <div><label for="nimi">Nimesi</label><input id="nimi" data-q="Nimi" autocomplete="name"></div>
+        <div><label for="kaupunki">Opiskelukaupunki</label><input id="kaupunki" data-q="Opiskelukaupunki" placeholder="esim. Lappeenranta"></div>
+        <div><label for="koulu">Korkeakoulu ja ala</label><input id="koulu" data-q="Korkeakoulu ja ala" placeholder="esim. LUT-yliopisto, tietotekniikka"></div>
+      </div>
+    </div>
+    <svg viewBox="0 0 320 300" role="img" aria-label="Kerrostalo ja avain, jossa avainlappu">
+      <rect x="30" y="40" width="170" height="240" rx="6" fill="#f4d7cf"/>
+      <rect x="30" y="40" width="170" height="14" fill="#e8bfb4"/>
+      <g fill="#7a2a1c"><g id="row"><rect x="48" y="70" width="34" height="34" rx="3"/><rect x="98" y="70" width="34" height="34" rx="3"/><rect x="148" y="70" width="34" height="34" rx="3"/></g>
+      <use href="#row" y="50"/><use href="#row" y="100"/></g>
+      <rect x="98" y="220" width="34" height="34" rx="3" fill="#ffe7a3"/>
+      <rect x="140" y="232" width="44" height="48" rx="3" fill="#7a2a1c"/>
+      <rect x="30" y="278" width="270" height="6" rx="3" fill="#7a2a1c" opacity=".5"/>
+      <g transform="translate(200 120) rotate(18)">
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#fff" stroke-width="12"/>
+        <rect x="66" y="34" width="70" height="12" rx="4" fill="#fff"/>
+        <rect x="112" y="46" width="10" height="16" fill="#fff"/><rect x="126" y="46" width="10" height="12" fill="#fff"/>
+        <path d="M10 70 l-6 60 h56 l-6 -60z" fill="#ffe7a3"/>
+        <text x="32" y="112" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="18" fill="#7a2a1c">A 12</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Osiot">
+  <a href="#rahat">1 Rahat</a><a href="#muodot">2 Asumismuodot</a><a href="#haku">3 Asunnon haku</a><a href="#laki">4 Laki</a><a href="#pohdi">5 Pohdinta</a><a href="#palauta">6 Palauta</a>
+</nav>
+
+<style>
+.calc{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.res{background:var(--tag);border-radius:14px;padding:20px;position:sticky;top:64px}
+.big{font:800 clamp(40px,7vw,60px)/1 Archivo,sans-serif;white-space:nowrap}
+.rows div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.rows span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ex{display:grid;gap:8px 12px;grid-template-columns:1fr 110px;align-items:center}
+.ex label{margin:0;font-weight:400}
+@media(max-width:700px){.calc{grid-template-columns:1fr}.res{position:static}}
+</style>
+<section class="band" id="rahat"><div class="wrap">
+  <h2>1. Paljonko rahaa on käytössä?</h2>
+  <p>Korkeakouluopiskelija saa Kelalta <b>opintotukea</b>. Siihen kuuluu kolme osaa:</p>
+  <div class="grid">
+    <div class="card"><h3>Opintoraha</h3><p><b>279,38 €/kk</b> omillaan asuvalle 18 vuotta täyttäneelle. Tätä ei makseta takaisin. Opintorahaa saa yleensä 9 kuukaudelta vuodessa.</p></div>
+    <div class="card"><h3>Asumislisä</h3><p>80 % vuokrasta, mutta vuokrasta huomioidaan enintään 370, 310 tai 270 €/kk kunnasta riippuen. Asumislisä on siis enintään <b>296, 248 tai 216 €/kk</b>. Se maksetaan opiskelijan omalle tilille.</p></div>
+    <div class="card"><h3>Opintolaina</h3><p>Valtio takaa enintään <b>850 €/kk</b> lainan, jonka saa pankista. Laina on vapaaehtoinen, ja se maksetaan takaisin korkoineen valmistumisen jälkeen.</p></div>
+  </div>
+  <p class="note">Luvut: Kela, lukuvuosi 2026–2027. Opiskelija saa myös tehdä töitä, mutta tuloilla on yläraja. Kelan sivulla <a href="https://www.kela.fi/opintotuki-asumislisa">kela.fi/opintotuki-asumislisa</a> näet, mihin kuntaryhmään kaupunkisi kuuluu.</p>
+
+  <h3 style="margin-top:28px">Laskuri: täytä tämä, kun olet löytänyt asunnon osiossa 3</h3>
+  <div class="calc">
+    <div>
+      <label for="vuokra">Valitsemasi asunnon vuokra (€/kk)</label>
+      <input id="vuokra" type="number" inputmode="decimal" min="0" value="450" data-q="Laskuri: vuokra €/kk">
+      <label for="ryhma">Kaupungin kuntaryhmä</label>
+      <select id="ryhma" data-q="Laskuri: kuntaryhmä">
+        <option value="370">Helsinki, Espoo, Vantaa, Kauniainen (enintään 370 €)</option>
+        <option value="310">Suuret kaupungit, esim. Tampere, Turku, Oulu, Jyväskylä (enintään 310 €)</option>
+        <option value="270" selected>Muut kunnat, esim. Imatra (enintään 270 €)</option>
+      </select>
+      <label for="laina">Nostatko opintolainaa? (€/kk, 0–850)</label>
+      <input id="laina" type="number" inputmode="decimal" min="0" max="850" value="0" data-q="Laskuri: opintolaina €/kk">
+      <label for="tyo">Työtulot kuukaudessa (€, esim. viikonlopputyö)</label>
+      <input id="tyo" type="number" inputmode="decimal" min="0" value="0" data-q="Laskuri: työtulot €/kk">
+      <h3 style="margin-top:22px">Menot kuukaudessa</h3>
+      <p class="note">Esimerkkiluvut – muuta niitä omien arvioidesi mukaan. Opiskelijalounas maksaa 3,10 €.</p>
+      <div class="ex" id="menot"></div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div>Rahaa jää kuukaudessa</div>
+      <div class="big" id="saldo">–</div>
+      <div class="rows" id="erit" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <div class="task"><b class="n">1a</b> Riittävätkö rahasi ilman opintolainaa? Mistä voisit säästää, jos rahat eivät riitä?
+    <textarea data-q="1a Riittävätkö rahat ilman lainaa, mistä säästäisit"></textarea></div>
+  <div class="task"><b class="n">1b</b> Mitä hyvää ja mitä riskejä opintolainassa on?
+    <textarea data-q="1b Opintolainan hyvät puolet ja riskit"></textarea></div>
+</div></section>
+
+<style>
+.forms .card h3{color:var(--brick)}
+#muodot{background:var(--card)}#muodot .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}#muodot .card{background:var(--bg)}
+</style>
+<section class="band forms" id="muodot"><div class="wrap">
+  <h2>2. Asumismuodot Suomessa</h2>
+  <div class="grid">
+    <div class="card"><h3>Vuokra-asunto</h3><p>Asukas maksaa kuukausivuokraa. Vuokranantaja voi olla yksityinen henkilö, yritys tai kaupungin vuokrayhtiö.</p></div>
+    <div class="card"><h3>Opiskelija-asunto</h3><p>Opiskelija-asuntosäätiön edullinen vuokra-asunto, esim. LOAS (Lappeenranta), TOAS (Tampere), HOAS (Helsinki), PSOAS (Oulu). Haetaan hakemuksella, jonossa voi olla.</p></div>
+    <div class="card"><h3>Soluasunto ja kimppakämppä</h3><p>Oma huone, mutta keittiö ja kylpyhuone yhteisiä. Soluasunnossa kämppikset valitsee vuokranantaja, kimppakämpässä usein asukkaat itse.</p></div>
+    <div class="card"><h3>Omistusasunto</h3><p>Asunto ostetaan, yleensä pankkilainalla. Omistaja maksaa lainaa ja yhtiövastiketta.</p></div>
+    <div class="card"><h3>Asumisoikeusasunto</h3><p>Maksetaan aluksi asumisoikeusmaksu (noin 15 % asunnon hinnasta), sitten kuukausittain käyttövastiketta. Asunto ei ole omistajan oma.</p></div>
+    <div class="card"><h3>Osaomistusasunto</h3><p>Ostetaan aluksi pieni osa asunnosta ja asutaan vuokralla. Myöhemmin asunnon voi lunastaa kokonaan omaksi.</p></div>
+  </div>
+  <div class="task"><b class="n">2a</b> Mikä asumismuoto sopisi parhaiten 18-vuotiaalle opiskelijalle? Perustele.
+    <textarea data-q="2a Paras asumismuoto opiskelijalle ja perustelu"></textarea></div>
+  <div class="task"><b class="n">2b</b> Vertaa yksin asumista ja soluasuntoa: kaksi hyvää ja kaksi huonoa puolta kummastakin.
+    <textarea data-q="2b Yksin asuminen vs. soluasunto"></textarea></div>
+</div></section>
+
+<style>
+.flat{border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.flat h3{display:flex;gap:8px;align-items:center}
+.flat h3 span{background:var(--tag);border-radius:6px;padding:2px 8px;font-size:15px}
+.f2{display:grid;gap:0 12px;grid-template-columns:1fr 1fr}
+#asunnot{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.links{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);margin:10px 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:22px;background:var(--brick);color:#fff;text-decoration:none;font-weight:600}
+.chip.alt{background:var(--tag);color:var(--ink)}
+.org{width:100%;border-collapse:collapse;font-size:15px}
+.org td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.org tr.hit td{background:var(--tag);font-weight:600}
+@media(max-width:800px){.links{grid-template-columns:1fr}}
+</style>
+<section class="band" id="haku"><div class="wrap">
+  <h2>3. Etsi vuokra-asunto</h2>
+  <p>Etsi valitsemastasi opiskelukaupungista <b>kolme</b> oikeaa vuokra-asuntoa. Linkit avautuvat uuteen välilehteen – pidä tämä sivu auki toisessa välilehdessä.</p>
+  <div class="links">
+    <div class="card">
+      <h3>Vuokra-asuntosivustot</h3>
+      <div class="chips">
+        <a class="chip" href="https://www.vuokraovi.com/vuokra-asunnot" target="_blank" rel="noopener">Vuokraovi</a>
+        <a class="chip" href="https://asunnot.oikotie.fi/vuokra-asunnot" target="_blank" rel="noopener">Oikotie vuokra-asunnot</a>
+        <a class="chip" href="https://www.tori.fi" target="_blank" rel="noopener">Tori.fi</a>
+        <a class="chip" href="https://www.sato.fi" target="_blank" rel="noopener">SATO</a>
+        <a class="chip" href="https://lumo.fi" target="_blank" rel="noopener">Lumo</a>
+      </div>
+      <h3 style="margin-top:16px">Hae suoraan omasta kaupungistasi: <span id="cityName">–</span></h3>
+      <div class="chips">
+        <a class="chip alt" id="g1" target="_blank" rel="noopener" href="#">Vuokra-asunnot</a>
+        <a class="chip alt" id="g2" target="_blank" rel="noopener" href="#">Opiskelija-asunnot</a>
+        <a class="chip alt" id="g3" target="_blank" rel="noopener" href="#">Kaupungin vuokra-asunnot</a>
+      </div>
+      <p class="note">Kirjoita kaupunki sivun yläosaan, niin nämä hakulinkit päivittyvät.</p>
+    </div>
+    <div class="card">
+      <h3>Opiskelija-asuntojen tarjoajia</h3>
+      <div class="scroll"><table class="org"><tbody id="orgs"></tbody></table></div>
+      <p class="note">Kaupunkisi rivi korostuu keltaisella. Lisää tarjoajia: <a href="https://www.soa.fi" target="_blank" rel="noopener">Suomen Opiskelija-asunnot SOA</a>.</p>
+    </div>
+  </div>
+  <p>Vähintään yhden asunnoista pitää olla opiskelija-asunto tai soluasunto.</p>
+  <div class="grid" id="asunnot"></div>
+  <div class="task"><b class="n">3a</b> Minkä asunnoista valitset? Perustele: hinta, sijainti, koko, kulkuyhteydet kouluun. Siirrä sen vuokra laskuriin osioon 1.
+    <textarea data-q="3a Valittu asunto ja perustelu"></textarea></div>
+  <div class="task"><b class="n">3b</b> Mitä muita kuluja vuokran lisäksi voi tulla (esim. vesi, sähkö, netti, autopaikka, kotivakuutus)? Mitä niistä ilmoituksessa kerrottiin?
+    <textarea data-q="3b Vuokran lisäksi tulevat kulut"></textarea></div>
+</div></section>
+
+<style>
+#laki{background:var(--card)}
+.law{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.law div{background:var(--bg);border-radius:12px;padding:14px 16px}
+.law b{color:var(--brick)}
+.q{background:var(--bg);border-radius:12px;padding:16px;margin:14px 0}
+.q p{font-weight:600;margin:0 0 8px}
+.opt{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;min-height:44px;cursor:pointer}
+.opt:hover{background:var(--card)}
+.opt input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--brick)}
+.fb{font-weight:600;margin-top:6px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+</style>
+<section class="band" id="laki"><div class="wrap">
+  <h2>4. Mitä laki sanoo vuokralla asumisesta?</h2>
+  <p>Vuokralla asumista säätelee <b>laki asuinhuoneiston vuokrauksesta</b>. Lue tärkeimmät asiat:</p>
+  <div class="law">
+    <div><b>Vuokrasopimus</b><br>Sopimus kannattaa aina tehdä kirjallisesti. 18-vuotias on täysi-ikäinen ja voi tehdä sopimuksen itse. Alaikäinen tarvitsee huoltajan suostumuksen.</div>
+    <div><b>Toistaiseksi vai määräaikainen</b><br>Toistaiseksi voimassa oleva sopimus jatkuu, kunnes se irtisanotaan. Määräaikainen päättyy sovittuna päivänä, eikä sitä voi yleensä irtisanoa kesken.</div>
+    <div><b>Vuokravakuus</b><br>Vuokranantaja voi pyytää takuuvuokran eli vakuuden, enintään <b>3 kuukauden vuokran</b> verran. Se palautetaan muuttaessa, jos vuokrat on maksettu eikä asuntoa ole vahingoitettu.</div>
+    <div><b>Irtisanomisaika</b><br>Vuokralaiselle <b>1 kuukausi</b>. Vuokranantajalle 3 kuukautta, jos vuokrasuhde on kestänyt alle vuoden, ja 6 kuukautta, jos yli vuoden. Aika lasketaan irtisanomiskuukauden viimeisestä päivästä.</div>
+    <div><b>Kotivakuutus</b><br>Talon vakuutus ei korvaa asukkaan omia tavaroita. Vuokranantaja vaatii usein, että asukkaalla on oma kotivakuutus.</div>
+    <div><b>Asunnon kunto</b><br>Vuokralainen hoitaa asuntoa huolellisesti ja vastaa aiheuttamistaan vahingoista. Vioista, kuten vesivuodoista, pitää ilmoittaa heti.</div>
+    <div><b>Vuokranantajan käynnit</b><br>Vuokranantaja saa tulla asuntoon esim. tarkastamaan sen kuntoa tai näyttämään sitä uusille vuokralaisille, mutta ajasta pitää sopia. Hän ei saa tulla milloin vain.</div>
+    <div><b>Muutto</b><br>Tee muuttoilmoitus (Posti ja Digi- ja väestötietovirasto samalla lomakkeella). Ota kuvat asunnosta muuttaessa sisään ja ulos – ne auttavat, jos vakuudesta tulee riitaa.</div>
+    <div><b>Riidat</b><br>Erimielisyyksissä voi kysyä neuvoa kuluttajaneuvonnasta ja viedä asian kuluttajariitalautakuntaan.</div>
+  </div>
+  <h3 style="margin-top:28px">Testaa itsesi</h3>
+  <div id="quiz"></div>
+  <div class="task"><b class="n">4b</b> Laske: jos valitsemasi asunnon vakuus on 2 kuukauden vuokra, paljonko sinun pitää maksaa ennen muuttoa (vakuus + ensimmäinen vuokra)? Mistä saisit rahat?
+    <textarea data-q="4b Vakuus + ensimmäinen vuokra ja mistä rahat"></textarea></div>
+</div></section>
+
+<section class="band" id="pohdi"><div class="wrap">
+  <h2>5. Pohdi</h2>
+  <div class="task"><b class="n">5a</b> Mikä yllätti sinua eniten asumisen kustannuksissa?
+    <textarea data-q="5a Mikä yllätti kustannuksissa"></textarea></div>
+  <div class="task"><b class="n">5b</b> Mitä kolme asiaa tarkistaisit ennen kuin allekirjoitat vuokrasopimuksen?
+    <textarea data-q="5b Kolme asiaa ennen allekirjoitusta"></textarea></div>
+</div></section>
+
+<style>
+.ret{background:var(--brickbg);color:#fff}
+.ret p{color:#fbe9e4}
+.ret textarea{min-height:260px;font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.ret button{background:#fff;color:#7a2a1c;font-size:18px;padding:14px 26px}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0}
+</style>
+<section class="band ret" id="palauta"><div class="wrap">
+  <h2>6. Palauta vastaukset Classroomiin</h2>
+  <p>Paina nappia. Vastauksesi kopioituvat. Mene Classroomiin tehtävän kohdalle ja liitä teksti (Ctrl+V tai pitkä painallus → Liitä) yksityiseen kommenttiin tai Google-dokumenttiin ja palauta.</p>
+  <div class="bar"><button id="copy" type="button">Kopioi vastaukset</button><span id="cmsg" aria-live="polite"></span></div>
+  <label for="out" style="color:#fff">Vastauksesi (voit myös valita ja kopioida tästä itse)</label>
+  <textarea id="out" readonly></textarea>
+  <p class="note" style="color:#fbe9e4">Vastaukset tallentuvat tämän laitteen selaimeen, mutta varmuuden vuoksi palauta ne samalla tunnilla.</p>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const menot=[['m_ruoka','Ruoka',260],['m_puh','Puhelin ja netti',25],['m_sahko','Sähkö ja vesi',35],['m_vak','Kotivakuutus',10],['m_liik','Liikenne (bussi, pyörä)',35],['m_terv','Terveydenhoitomaksu (YTHS) ja hygienia',30],['m_vaat','Vaatteet',30],['m_harr','Harrastukset ja vapaa-aika',50],['m_muu','Muut menot',30]];
+$('#menot').innerHTML=menot.map(([id,t,v])=>`<label for="${id}">${t}</label><input id="${id}" type="number" inputmode="decimal" min="0" value="${v}" data-q="Laskuri: ${t} €/kk">`).join('');
+
+const asunnot=[1,2,3];
+$('#asunnot').innerHTML=asunnot.map(i=>`<div class="flat"><h3><span>Asunto ${i}</span></h3>
+<label for="a${i}t">Asumismuoto</label><select id="a${i}t" data-q="Asunto ${i}: asumismuoto"><option>Yksiö / vuokra-asunto</option><option>Kaksio / vuokra-asunto</option><option>Opiskelija-asunto</option><option>Soluasunto</option><option>Kimppakämppä</option></select>
+<label for="a${i}o">Kaupunginosa tai osoite</label><input id="a${i}o" data-q="Asunto ${i}: sijainti">
+<div class="f2"><div><label for="a${i}m">Koko (m²)</label><input id="a${i}m" type="number" inputmode="decimal" data-q="Asunto ${i}: koko m²"></div>
+<div><label for="a${i}v">Vuokra (€/kk)</label><input id="a${i}v" type="number" inputmode="decimal" data-q="Asunto ${i}: vuokra €/kk"></div></div>
+<label for="a${i}k">Vakuus ja muut maksut (vesi, sähkö…)</label><input id="a${i}k" data-q="Asunto ${i}: vakuus ja lisämaksut">
+<label for="a${i}e">Matka kouluun</label><input id="a${i}e" data-q="Asunto ${i}: matka kouluun" placeholder="esim. 2 km, 10 min pyörällä">
+<label for="a${i}l">Linkki ilmoitukseen</label><input id="a${i}l" type="url" data-q="Asunto ${i}: linkki">
+<label for="a${i}p">Plussat ja miinukset</label><textarea id="a${i}p" data-q="Asunto ${i}: plussat ja miinukset"></textarea></div>`).join('');
+
+const orgs=[['Helsinki, Espoo, Vantaa','HOAS','https://www.hoas.fi','helsinki espoo vantaa kauniainen'],['Espoo (Aalto)','AYY Asunnot','https://ayyasunnot.fi','espoo otaniemi'],['Tampere','TOAS','https://www.toas.fi','tampere'],['Turku','TYS','https://www.tys.fi','turku'],['Oulu','PSOAS','https://www.psoas.fi','oulu'],['Jyväskylä','KOAS','https://www.koas.fi','jyväskylä'],['Lappeenranta','LOAS','https://www.loas.fi','lappeenranta'],['Joensuu','Joensuun Elli','https://www.elli.fi','joensuu'],['Kuopio','Kuopas','https://www.kuopas.fi','kuopio'],['Vaasa','VOAS','https://www.voas.fi','vaasa'],['Rovaniemi','Domus Arctica (DAS)','https://www.das.fi','rovaniemi'],['Mikkeli','MOAS','https://www.moas.fi','mikkeli']];
+function links(){
+  const c=$('#kaupunki').value.trim(),lc=c.toLowerCase();
+  $('#cityName').textContent=c||'kirjoita kaupunki ylös';
+  const g=q=>'https://www.google.com/search?q='+encodeURIComponent(q+(c?' '+c:''));
+  $('#g1').href=g('vuokra-asunnot');$('#g2').href=g('opiskelija-asunnot');$('#g3').href=g('kaupungin vuokra-asunnot');
+  $('#orgs').innerHTML=orgs.map(([k,n,u,m])=>{const hit=lc.length>2&&m.split(' ').some(w=>w.startsWith(lc)||lc.startsWith(w));
+    return `<tr class="${hit?'hit':''}"><td>${k}</td><td><a href="${u}" target="_blank" rel="noopener">${n}</a></td></tr>`}).join('');
+}
+const qs=[
+['Kuinka suuren vuokravakuuden vuokranantaja saa enintään pyytää?',['1 kuukauden vuokran','2 kuukauden vuokran','3 kuukauden vuokran','6 kuukauden vuokran'],2],
+['Mikä on vuokralaisen irtisanomisaika toistaiseksi voimassa olevassa sopimuksessa?',['2 viikkoa','1 kuukausi','3 kuukautta','6 kuukautta'],1],
+['Vuokrasuhde on kestänyt kaksi vuotta. Mikä on vuokranantajan irtisanomisaika?',['1 kuukausi','3 kuukautta','6 kuukautta','12 kuukautta'],2],
+['Voiko määräaikaisen vuokrasopimuksen yleensä irtisanoa kesken kauden?',['Kyllä, aina kuukauden varoitusajalla','Ei yleensä, se päättyy sovittuna päivänä','Kyllä, jos vuokra tuntuu liian kalliilta','Vain vuokralainen voi'],1],
+['Asuntoon tulee vesivahinko ja sohvasi kastuu. Mikä vakuutus korvaa sohvan?',['Taloyhtiön vakuutus','Vuokranantajan vakuutus','Oma kotivakuutuksesi','Kela'],2],
+['Saako vuokranantaja tulla asuntoon silloin, kun haluaa?',['Kyllä, asunto on hänen','Ei, käynnistä pitää sopia ja syy pitää olla','Kyllä, jos vuokralainen ei ole kotona','Vain viikonloppuisin'],1],
+['Mihin Kela maksaa opiskelijan asumislisän?',['Suoraan vuokranantajalle','Opiskelijan omalle tilille','Vanhempien tilille','Oppilaitokselle'],1],
+['Mikä on paras tapa todistaa asunnon kunto muuttaessa?',['Suullinen lupaus','Valokuvat ja muuttotarkastus','Kysyä naapurilta','Ei tarvitse todistaa'],1]];
+$('#quiz').innerHTML=qs.map(([q,o],i)=>`<fieldset class="q" style="border:0"><p>4a.${i+1} ${q}</p>${o.map((t,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}" id="q${i}_${j}">${t}</label>`).join('')}<div class="fb" id="fb${i}"></div></fieldset>`).join('');
+
+let store={};try{store=JSON.parse(localStorage.getItem('vuokratehtava')||'{}')}catch(e){}
+for(const el of document.querySelectorAll('[data-q]')){if(store[el.id]!=null)el.value=store[el.id]}
+qs.forEach((_,i)=>{const v=store['q'+i];if(v!=null){const r=$(`#q${i}_${v}`);if(r)r.checked=true}});
+
+const num=id=>Math.max(0,parseFloat($(id).value.replace?.(',', '.')??$(id).value)||0);
+function calc(){
+  const vuokra=num('#vuokra'),max=parseFloat($('#ryhma').value),laina=Math.min(850,num('#laina')),tyo=num('#tyo');
+  const lisa=Math.min(vuokra,max)*0.8,raha=279.38;
+  const tulot=raha+lisa+laina+tyo;
+  const muut=menot.reduce((s,[id])=>s+num('#'+id),0);
+  const saldo=tulot-vuokra-muut;
+  $('#saldo').textContent=eur(saldo);$('#saldo').style.color=saldo<0?'var(--bad)':'';
+  const r=[['Opintoraha',raha],['Asumislisä (80 % vuokrasta, max '+eur(max*0.8)+')',lisa],['Opintolaina',laina],['Työtulot',tyo],['Tulot yhteensä',tulot],['Vuokra',-vuokra],['Muut menot',-muut]];
+  $('#erit').innerHTML=r.map(([t,v])=>`<div${t.includes('yhteensä')?' style="font-weight:600"':''}><span>${t}</span><span>${eur(v)}</span></div>`).join('');
+  return {lisa,tulot,muut,saldo};
+}
+function quiz(){
+  let ok=0,ans=[];
+  qs.forEach(([q,o,c],i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);const fb=$('#fb'+i);
+    if(!r){fb.textContent='';fb.className='fb';ans.push(`4a.${i+1} ${q}\n   – ei vastausta`);return}
+    const v=+r.value,good=v===c;if(good)ok++;
+    fb.textContent=good?'Oikein!':'Ei aivan – lue lakiosio uudelleen ja kokeile vielä.';fb.className='fb '+(good?'ok':'no');
+    ans.push(`4a.${i+1} ${q}\n   – ${o[v]} (${good?'oikein':'väärin'})`)});
+  return {ok,ans};
+}
+function build(){
+  const c=calc(),z=quiz(),L=[];
+  L.push('VUOKRA-ASUNTOTEHTÄVÄ – 9. luokka','');
+  const sect=(pfx,title)=>{L.push('== '+title+' ==');for(const el of document.querySelectorAll('[data-q]')){if(el.dataset.q.startsWith(pfx))L.push(el.dataset.q+': '+(el.value.trim()||'–'))}L.push('')};
+  for(const k of ['Nimi','Opiskelukaupunki','Korkeakoulu'])L.push(document.querySelector(`[data-q^="${k}"]`).dataset.q+': '+(document.querySelector(`[data-q^="${k}"]`).value.trim()||'–'));L.push('');
+  L.push('== 1. Rahat ==');
+  L.push('Vuokra: '+eur(num('#vuokra'))+' | Kuntaryhmä: '+$('#ryhma').selectedOptions[0].text);
+  L.push('Asumislisä: '+eur(c.lisa)+' | Tulot yhteensä: '+eur(c.tulot)+' | Muut menot: '+eur(c.muut));
+  L.push('Opintolaina: '+eur(Math.min(850,num('#laina')))+' | Työtulot: '+eur(num('#tyo')));
+  L.push('RAHAA JÄÄ KUUKAUDESSA: '+eur(c.saldo));
+  for(const el of document.querySelectorAll('[data-q^="1"]'))L.push(el.dataset.q+': '+(el.value.trim()||'–'));L.push('');
+  sect('2','2. Asumismuodot');
+  L.push('== 3. Asunnon haku ==');
+  for(const el of document.querySelectorAll('[data-q^="Asunto"],[data-q^="3"]'))L.push(el.dataset.q+': '+(el.value.trim()||'–'));L.push('');
+  L.push('== 4. Laki ==','Monivalinta: '+z.ok+'/'+qs.length+' oikein',...z.ans);
+  for(const el of document.querySelectorAll('[data-q^="4b"]'))L.push(el.dataset.q+': '+(el.value.trim()||'–'));L.push('');
+  sect('5','5. Pohdinta');
+  $('#out').value=L.join('\n');
+}
+function save(){
+  const s={};for(const el of document.querySelectorAll('[data-q]'))s[el.id]=el.value;
+  qs.forEach((_,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);if(r)s['q'+i]=r.value});
+  try{localStorage.setItem('vuokratehtava',JSON.stringify(s))}catch(e){}
+}
+document.addEventListener('input',()=>{build();save();links()});
+document.addEventListener('change',()=>{build();save()});
+$('#copy').addEventListener('click',async()=>{
+  build();const t=$('#out');
+  try{await navigator.clipboard.writeText(t.value);$('#cmsg').textContent='Kopioitu! Liitä nyt Classroomiin.'}
+  catch(e){t.focus();t.select();try{document.execCommand('copy');$('#cmsg').textContent='Kopioitu! Liitä nyt Classroomiin.'}catch(_){$('#cmsg').textContent='Valitse teksti alta ja kopioi itse.'}}
+});
+build();links();
+const secs=[...document.querySelectorAll('section[id]')],navs=[...document.querySelectorAll('nav a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)navs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(x=>io.observe(x));
+}
+</script>
+</body>
+</html>
