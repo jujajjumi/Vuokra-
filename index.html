@@ -86,6 +86,30 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 </nav>
 
 <style>
+.resume{background:var(--tag)}
+.resume .wrap{display:grid;gap:14px 24px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start}
+.resume textarea{min-height:64px;font-size:14px}
+.rb{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.fileb{margin:0;display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--ink);cursor:pointer;font-weight:600}
+.fileb input{display:none}
+@media(max-width:800px){.resume .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band resume" id="jatka" style="padding-block:22px"><div class="wrap">
+  <div>
+    <h3>Jatkatko aiemmin aloittamaasi?</h3>
+    <p style="margin:0">Liitä tähän teksti, jonka kopioit viime kerralla (siinä on rivi <b>TALLENNUSKOODI</b>), tai avaa tallentamasi tiedosto.</p>
+  </div>
+  <div>
+    <label for="restoreIn" style="margin-top:0">Liitä aiemmat vastauksesi</label>
+    <textarea id="restoreIn" placeholder="Liitä tähän (Ctrl+V)"></textarea>
+    <div class="rb"><button type="button" id="restoreBtn">Palauta vastaukset</button>
+      <label class="fileb">Avaa tiedosto<input type="file" id="restoreFile" accept=".txt,text/plain"></label>
+      <span id="rmsg" aria-live="polite"></span></div>
+  </div>
+</div></section>
+
+<style>
 .calc{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 .res{background:var(--tag);border-radius:14px;padding:20px;position:sticky;top:64px}
 .big{font:800 clamp(40px,7vw,60px)/1 Archivo,sans-serif;white-space:nowrap}
@@ -257,10 +281,11 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 <section class="band ret" id="palauta"><div class="wrap">
   <h2>6. Palauta vastaukset Classroomiin</h2>
   <p>Paina nappia. Vastauksesi kopioituvat. Mene Classroomiin tehtävän kohdalle ja liitä teksti (Ctrl+V tai pitkä painallus → Liitä) yksityiseen kommenttiin tai Google-dokumenttiin ja palauta.</p>
-  <div class="bar"><button id="copy" type="button">Kopioi vastaukset</button><span id="cmsg" aria-live="polite"></span></div>
+  <div class="bar"><button id="copy" type="button">Kopioi vastaukset</button><button id="dl" type="button" class="ghost" style="background:transparent;color:#fff;border:1.5px solid #fff">Tallenna tiedostoon</button><span id="cmsg" aria-live="polite"></span></div>
   <label for="out" style="color:#fff">Vastauksesi (voit myös valita ja kopioida tästä itse)</label>
   <textarea id="out" readonly></textarea>
-  <p class="note" style="color:#fbe9e4">Vastaukset tallentuvat tämän laitteen selaimeen, mutta varmuuden vuoksi palauta ne samalla tunnilla.</p>
+  <p style="color:#fbe9e4"><b>Jäikö kesken?</b> Koulun kone voi pyyhkiä vastaukset, kun kirjaudut ulos. Paina tunnin lopussa <b>Kopioi vastaukset</b> ja liitä teksti Classroomissa tehtävän omaan Google-dokumenttiin (Lisää tai luo → Docs) palauttamatta tehtävää. Seuraavalla kerralla kopioi teksti dokumentista ja liitä se sivun alussa olevaan kohtaan <b>Jatkatko aiemmin aloittamaasi?</b></p>
+  <p class="note" id="smsg" style="color:#fbe9e4"></p>
 </div></section>
 
 <script>
@@ -301,9 +326,12 @@ const qs=[
 ['Mikä on paras tapa todistaa asunnon kunto muuttaessa?',['Suullinen lupaus','Valokuvat ja muuttotarkastus','Kysyä naapurilta','Ei tarvitse todistaa'],1]];
 $('#quiz').innerHTML=qs.map(([q,o],i)=>`<fieldset class="q" style="border:0"><p>4a.${i+1} ${q}</p>${o.map((t,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}" id="q${i}_${j}">${t}</label>`).join('')}<div class="fb" id="fb${i}"></div></fieldset>`).join('');
 
-let store={};try{store=JSON.parse(localStorage.getItem('vuokratehtava')||'{}')}catch(e){}
-for(const el of document.querySelectorAll('[data-q]')){if(store[el.id]!=null)el.value=store[el.id]}
-qs.forEach((_,i)=>{const v=store['q'+i];if(v!=null){const r=$(`#q${i}_${v}`);if(r)r.checked=true}});
+function apply(st){
+  for(const el of document.querySelectorAll('[data-q]')){const k=el.dataset.q;if(st[k]!=null)el.value=String(st[k])}
+  qs.forEach((_,i)=>{const v=st['q'+i];if(v!=null){const r=$(`#q${i}_${v}`);if(r)r.checked=true}});
+}
+let store={};try{store=JSON.parse(localStorage.getItem('vuokratehtava2')||'{}')}catch(e){}
+apply(store);
 
 const num=id=>Math.max(0,parseFloat($(id).value.replace?.(',', '.')??$(id).value)||0);
 function calc(){
@@ -343,13 +371,35 @@ function build(){
   L.push('== 4. Laki ==','Monivalinta: '+z.ok+'/'+qs.length+' oikein',...z.ans);
   for(const el of document.querySelectorAll('[data-q^="4b"]'))L.push(el.dataset.q+': '+(el.value.trim()||'–'));L.push('');
   sect('5','5. Pohdinta');
+  L.push('----','TALLENNUSKOODI (älä muokkaa, tällä jatkat tehtävää myöhemmin):',enc(state()));
   $('#out').value=L.join('\n');
 }
-function save(){
-  const s={};for(const el of document.querySelectorAll('[data-q]'))s[el.id]=el.value;
+function state(){
+  const s={};for(const el of document.querySelectorAll('[data-q]'))s[el.dataset.q]=el.value;
   qs.forEach((_,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);if(r)s['q'+i]=r.value});
-  try{localStorage.setItem('vuokratehtava',JSON.stringify(s))}catch(e){}
+  return s;
 }
+function enc(o){return 'VT1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function dec(t){const m=t.match(/VT1\.([A-Za-z0-9+/=]+)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return null}}
+function save(){
+  let ok=false;try{localStorage.setItem('vuokratehtava2',JSON.stringify(state()));ok=localStorage.getItem('vuokratehtava2')!=null}catch(e){}
+  const t=new Date();$('#smsg').textContent=ok?`Tallennettu myös tämän koneen selaimeen klo ${t.getHours()}.${String(t.getMinutes()).padStart(2,'0')} – kopioi silti Classroomiin varmuuden vuoksi.`:'Tämä selain ei tallenna vastauksia. Kopioi ne Classroomiin ennen kuin suljet sivun!';
+}
+function restore(txt){
+  const st=dec(txt);
+  if(!st){$('#rmsg').textContent='Tallennuskoodia ei löytynyt. Liitä koko kopioimasi teksti.';return}
+  apply(st);build();save();links();$('#rmsg').textContent='Vastaukset palautettu – jatka siitä, mihin jäit!';
+}
+$('#restoreBtn').addEventListener('click',()=>restore($('#restoreIn').value));
+$('#restoreFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(restore)});
+$('#dl').addEventListener('click',()=>{
+  build();
+  try{const b=new Blob([$('#out').value],{type:'text/plain'}),a=document.createElement('a');
+    const nm=($('#nimi').value.trim()||'vastaukset').replace(/[^\wäöåÄÖÅ-]+/g,'_');
+    a.href=URL.createObjectURL(b);a.download='vuokratehtava_'+nm+'.txt';document.body.appendChild(a);a.click();a.remove();
+    $('#cmsg').textContent='Tiedosto tallennettu (Lataukset-kansio tai valitsemasi paikka).'}
+  catch(e){$('#cmsg').textContent='Tallennus ei onnistunut – käytä Kopioi vastaukset -nappia.'}
+});
 document.addEventListener('input',()=>{build();save();links()});
 document.addEventListener('change',()=>{build();save()});
 $('#copy').addEventListener('click',async()=>{
@@ -357,7 +407,7 @@ $('#copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(t.value);$('#cmsg').textContent='Kopioitu! Liitä nyt Classroomiin.'}
   catch(e){t.focus();t.select();try{document.execCommand('copy');$('#cmsg').textContent='Kopioitu! Liitä nyt Classroomiin.'}catch(_){$('#cmsg').textContent='Valitse teksti alta ja kopioi itse.'}}
 });
-build();links();
+build();links();save();
 const secs=[...document.querySelectorAll('section[id]')],navs=[...document.querySelectorAll('nav a')];
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)navs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-40% 0px -55% 0px'});
 secs.forEach(x=>io.observe(x));
